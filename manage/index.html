@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>管理回忆 · 猫月</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 0%,#173b72,#081b40 70%);color:#f8edce;font-family:KaiTi,STKaiti,serif}
+    main{width:min(100%,440px);padding:clamp(24px,6vw,38px);border:1px solid rgba(246,217,153,.45);border-radius:20px;background:rgba(7,20,50,.72);box-shadow:0 14px 45px rgba(0,0,0,.22)}
+    h1{margin:0 0 14px;color:#ffe5a1;font-size:26px;font-weight:400;letter-spacing:.12em}
+    p{line-height:1.75;font-size:16px;color:#f4ebd5}
+    label{display:block;margin-top:24px;font-size:16px}
+    input{display:block;width:100%;margin:10px 0 0;padding:12px;border:1px solid #d6bf8a;border-radius:8px;background:#fdf9ef;color:#172e50;font:16px/1.4 sans-serif;outline-offset:3px}
+    button{width:100%;min-height:48px;margin-top:18px;padding:10px 16px;border:1px solid #ead19a;border-radius:9px;background:#e8c981;color:#10274d;font:17px KaiTi,STKaiti,serif;cursor:pointer}
+    button:hover{background:#f4d99d}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #fff2c2;outline-offset:3px}
+    .hint{font-size:14px;color:#d9d7d0}.error{min-height:1.5em;color:#ffd2b4;font-size:14px}.back{display:inline-block;margin-top:12px;color:#f1d8a0;text-decoration:none}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>管理回忆</h1>
+    <p>输入你已有的专属编辑链接，即可进入原来的管理页，继续编辑与发布回忆。</p>
+    <p class="hint">你将前往原 V4 网站；已保存的回忆仍与 GitHub 版共用。链接只在本页用于跳转，不会保存在这里。</p>
+    <form id="entry" novalidate>
+      <label for="link">专属编辑链接</label>
+      <input id="link" type="password" autocomplete="off" spellcheck="false" required aria-describedby="error">
+      <div id="error" class="error" role="status" aria-live="polite"></div>
+      <button type="submit">进入管理页</button>
+    </form>
+    <a class="back" href="../">返回猫月</a>
+  </main>
+  <script>
+    (() => {
+      const form = document.getElementById('entry');
+      const field = document.getElementById('link');
+      const error = document.getElementById('error');
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        try {
+          const destination = new URL(field.value.trim());
+          const params = new URLSearchParams(destination.hash.slice(1));
+          const keys = Array.from(params.keys());
+          if (destination.protocol !== 'https:' || destination.origin !== 'https://catmoon-v4-oct2026.ckbsaigao.chatgpt.site' || destination.pathname !== '/manage' || destination.username || destination.password || destination.search || keys.length !== 1 || keys[0] !== 'edit' || !params.get('edit')?.trim()) throw new Error('invalid');
+          location.replace(destination.href);
+        } catch {
+          error.textContent = '请输入原 V4 网站提供的完整专属编辑链接。';
+          field.focus();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
+
